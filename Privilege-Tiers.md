@@ -113,6 +113,18 @@ in single-player. The server also treats owners as vanilla admins, so `kick` / `
 `save` and the commands Valheim runs server-side all work without an `adminlist.txt`
 entry.
 
+**Owner tools (2.7).** Two `sg` commands are for owners only (no setting; the server checks
+`owners.yaml`):
+
+- `sg admin` — admin mode until you type it again or log out. Other players can't see you
+  (no body, gear, light, name tag, map pin, chat bubbles or footsteps) and can't bump into
+  you; you fly through walls, roofs and floors (`sg admin noclip` toggles that part); wards
+  don't apply to you; and the hammer deletes a piece outright — no sound, no materials.
+  Chests that still hold items, and pieces the game never lets anyone remove, are still
+  refused. Every player needs ServerGuard 2.7.0 for the invisibility to work on their screen.
+- `sg xray [metres]` — labels through walls for creatures, items on the ground and players
+  within 50 m (10-150). Again to turn off.
+
 **Moderators** get only what you put in `moderatorDevcommands`:
 
 ```yaml

@@ -24,11 +24,13 @@ From then on, a new player who tries to join is turned away with `whitelistMessa
 
 ## Approving
 
-- **Watch page:** the *Join requests* panel (Live tab) or the Access tab → **Approve**. The page also shows a pop-up, the count in the browser tab title, and can play a sound (🔕 / 🔔 in the header).
-- **In game:** `sg whitelist add <steamid>`, or the character name from the request: `sg whitelist add Ragnar`.
+- **Watch page:** the *Join requests* panel (Live tab) or the Access tab → **Approve**. On the Access tab each request also has a **Note** box *(2.7.0)*: type something like *Discord: ragnar* and it is saved with the approval (Enter approves too). The page also shows a pop-up, the count in the browser tab title, and can play a sound (🔕 / 🔔 in the header).
+- **In game:** `sg whitelist add <steamid>`, or the character name from the request: `sg whitelist add Ragnar`. Add a note after it: `sg whitelist add Ragnar Discord: ragnar`.
 - **Discord:** the admin-channel post contains the exact command.
 
 The player's next login gets in; they don't have to do anything else. **Dismiss** (`sg whitelist deny <steamid>`) just clears the request. To keep someone out for good, ban them.
+
+**Notes** *(2.7.0)*. To change a listed player's note later, use **Edit note** (or **Add note**) on their row in the Access tab's whitelist: Enter or **Save** keeps it, Esc or **Cancel** drops the change, and an empty note removes it. In game: `sg whitelist note <steamid|name> [text]`. Each change is posted to the admin channel with the old note.
 
 ## What the refused player sees
 
@@ -42,6 +44,7 @@ The same change applies to bans: a banned player now sees `banLayerKickMessage`,
 |---|---|
 | `sg whitelist` | Mode, how many are listed, how many requests wait, and how many past players are not listed. |
 | `sg whitelist add <steamid\|name> [note]` | Let a player in (approves their request). A name is looked up in the join requests, then in registrations. |
+| `sg whitelist note <steamid\|name> [text]` | *(2.7.0)* Change a listed player's note. No text removes it. |
 | `sg whitelist remove <steamid\|name>` | Take a player off the list. |
 | `sg whitelist list [filter]` | The list (first 50). |
 | `sg whitelist requests` | The waiting join requests. |

@@ -57,12 +57,24 @@ You'll get back a list of every available command.
 | `sg seal` | List sealed accounts (inventory seal, 2.2). |
 | `sg seal show <steamid>` | The inventory each of the account's characters last had here. |
 | `sg seal add <steamid> [hours] [reason]` | Seal an account: on every join its characters lose items brought from other worlds. No hours = until unsealed. |
-| `sg seal remove <steamid>` / `sg seal clear` | Unseal one account / all. |
+| `sg seal remove <steamid>` / `sg seal clear` | Unseal one account / lift every manual seal. Accounts the new-character rule sealed stay sealed after `clear`; `remove` on one of them also exempts it from the rule (2.6). |
+| `sg seal exempt` / `sg seal unexempt <steamid>` | List the accounts the new-character rule leaves alone / put one back under the rule (2.6). |
+| `sg shout <text>` | *(2.6)* Shout to every player: their chat shows it like an in-game shout, from `staffShoutName`. Also posted to the public channel. |
+| `sg announce <text>` | *(2.6)* The same, and also in the middle of every player's screen. |
+| `sg raid` | *(2.7)* The raids your world has enabled, the one running (and whether it waits for someone to come near), and the queue with each entry's `#id`. |
+| `sg raid start <event> <target>[, <target>...]` | Start a raid now. A target is a player (name or SteamID) or a spot `at <x> <z>`. Extra targets are queued right after it. Ends the raid running: the game runs one at a time. E.g. `sg raid start army_eikthyr Bob, at 120 -340`. |
+| `sg raid queue <event> <target>[, ...]` | Add to the queue: raids start one after another, 10 s apart (up to 20 waiting). |
+| `sg raid stop [all]` | End the running raid; the queue carries on. `all` also empties the queue. |
+| `sg raid remove <#id>` / `sg raid clear` | Drop one queued raid / all of them. The [watch page](Watch-Page#raids) does all of this with a map. |
+| `sg admin [on\|off]` | *(2.7, owners only)* Admin mode: other players can't see you or bump into you, noclip (fly through walls, roofs and floors: Jump up, Ctrl down, Shift faster), wards don't apply to you, and the hammer deletes a piece with no sound and no materials dropped. Lasts until `sg admin` again or you log out. See [Privilege Tiers](Privilege-Tiers). |
+| `sg admin noclip [on\|off]` | *(2.7, owners only)* Noclip alone, while admin mode stays on (walk normally, use a portal). |
+| `sg xray [on\|off\|<metres>]` | *(2.7, owners only)* Labels through walls: every creature (name, stars, health %), item on the ground and player within 50 m, or the range you give (10-150). |
 | `sg watch` | Watch page status and address (2.3). See [Watch Page](Watch-Page). |
 | `sg watch key [label]` | Create your personal watch-page key. Shown once and copied to your clipboard. |
 | `sg watch keys` / `sg watch revoke <id\|all>` | List keys (owners: everyone's) / cancel keys. |
 | `sg whitelist` | Whitelist mode and counts (2.4). See [Whitelist](Whitelist). |
 | `sg whitelist add <steamid\|name> [note]` / `remove <steamid\|name>` | Let a player in (approves their join request) / take them off. |
+| `sg whitelist note <steamid\|name> [text]` | *(2.7)* Change a listed player's note; no text removes it. |
 | `sg whitelist list [filter]` / `requests` | The list / the waiting join requests. |
 | `sg whitelist deny <steamid\|name\|all>` | Dismiss join request(s). |
 | `sg whitelist import` | Add everyone who has played here before (from registrations.yaml). |

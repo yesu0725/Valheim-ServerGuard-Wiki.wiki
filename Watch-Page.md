@@ -10,13 +10,35 @@ It is **off by default** and needs one extra network port from your host.
 |---|---|
 | **Map** | The world's biomes, drawn from the seed, with every online player as a dot (gold = owner, blue = moderator, white = player, red = dead). Drag to move, scroll or **+ / −** to zoom, **⤢** for the whole world, **◎** to follow the selected player. The corner shows the coordinates under the cursor. This is not the explored in-game map: that only exists in each player's game. |
 | **Players online** | Name, role, sealed / dead badges, biome and a health bar. |
-| **Player** | Health, biome, position, ping, strikes, time online, what they hold and wear, and their whole inventory (refreshed every few seconds while you look at them). |
+| **Player** | Health, biome, position, ping, strikes, time online, what they hold and wear, and their whole inventory (refreshed every few seconds while you look at them). *(2.6.0)* EpicLoot items show their rarity in EpicLoot's colours; click one (or **Expand all**) for its magic name, every enchantment in the tooltip's own words (✦ = augmented, ◆ = from a socket), sockets and set. Items carrying other mods' data, such as a backpack, list that data by name. |
 | **Activity** | Everything ServerGuard posts to Discord — joins and leaves, deaths, shouts, raids, violations, admin actions — plus builds and destroys, with filters. It keeps the last 500 events since the server started, and works even without Discord webhooks. |
+| **Shout** *(2.6.0)* | The box under the activity feed. Your message appears in every player's chat like an in-game shout, from `staffShoutName` ("Server" by default). **On screen too** also shows it in the middle of their screen — good for restart warnings. It goes to the public channel like any shout, and to the admin channel under your name. |
 | **Actions** | **Kick**, **Ban** (1 hour to permanent), **Seal inventory** and **Unseal**, with a reason. Each one runs the matching `sg` command as you and is posted to the admin channel. |
+| **Raids** *(2.7.0)* | Start raids yourself. See [Raids](#raids) below. |
 
-Positions and health update every 2 seconds. The inventory needs **ServerGuard 2.3.0 or later on that player's game**; with an older version the page says so and shows everything else.
+Positions and health update every 2 seconds. The inventory needs **ServerGuard 2.3.0 or later on that player's game** (2.6.0 for the EpicLoot details); with an older version the page says so and shows everything else. Shouts reach players running 2.6.0 or later.
 
 **Resizing** *(2.4.0)*. Drag the thin dividers between the panels (they light up gold under the mouse) to make the map, the activity feed, the side column or the player list bigger or smaller. Arrow keys work on a focused divider, and a double-click resets that one. The sizes are remembered on that device; **⇲** in the header resets them all. On a phone the panels are stacked instead.
+
+## Raids
+
+*2.7.0.* The **Raids** panel at the bottom of the side column (click **▾** to fold it away) starts the raid of your choice on players or on places you pick on the map.
+
+1. **Choose a raid.** The list holds every raid your world has enabled, modded ones included, by name and in-game title.
+2. **Choose targets.**
+   - **Players**: click one or more online players. They get a red ring on the map.
+   - **Map spots**: press **＋ Pick on map**, then click the map once per spot (dragging still moves the map). Each spot shows the raid's area as a dashed circle. **✓ Done picking** or Esc stops picking.
+3. **Start now** starts the raid on the first target straight away (after a confirmation). Any other targets are queued right after it. **Add to queue** puts them all at the end of the queue.
+
+**One raid at a time.** That is the game's rule: starting a raid ends the one running. So several raids wait in a **queue**, and each starts 10 seconds after the previous one ends. A raid the game starts by itself also holds the queue until it is over. The queue is kept in the server's memory: restarting the server empties it.
+
+**Where a raid happens.** A raid stays where it starts. On a player, that is where they stand when its turn comes; if they are offline by then, that entry is skipped (and the admin channel says so). The raid's clock only runs while someone is within its range (about 100 m), and its monsters are spawned by the game of a player inside that range. So a raid on an empty spot **waits there — holding up the queue — until someone arrives**, or until you stop it. The page warns you when you pick such a spot, and the running raid shows *waiting* when nobody is near it.
+
+**Biomes.** A raid's monsters only spawn in the biomes their spawners allow; the wolves raid, for example, only spawns in the Mountains and Plains. When a target is in another biome, the page warns that the raid may stay empty there. The map corner shows the biome under your cursor.
+
+The top of the panel shows the running raid: who started it and on what, its time, **Stop**, **Stop + clear queue** and **Show on map**. The map draws its area in red (gold while it waits) and queued spots as red squares. Below that is the queue, with **✕** to remove one and **Clear queue**.
+
+Every start, stop and queue change runs an `sg raid` command as you and is posted to the admin channel; a raid starting from the queue is posted too. The public channel gets the usual raid posts. It needs `watchPageActions`, like kick and ban; moderators can use it. In game, the same is `sg raid` (see [Admin Commands](Admin-Commands)).
 
 ## Join requests
 
@@ -32,8 +54,8 @@ Positions and health update every 2 seconds. The inventory needs **ServerGuard 2
 
 *2.4.0.*
 
-- **Join requests**, with the current whitelist mode and, when players who have joined before are not listed, an **Add them all** button.
-- **Whitelist**: everyone on it, with a filter, a form to add a SteamID with a note, and **Remove**.
+- **Join requests**, with the current whitelist mode and, when players who have joined before are not listed, an **Add them all** button. *(2.7.0)* Each request has an optional **Note** box, saved with the approval.
+- **Whitelist**: everyone on it, with a filter, a form to add a SteamID with a note, **Edit note** / **Add note** *(2.7.0)*, and **Remove**.
 - **Bans**: every active ServerGuard ban with its reason and end date, a form to ban a SteamID for 1 hour to permanently, and **Unban**.
 
 Moderators can use all of it (unless `watchPageActions` is off).
@@ -94,7 +116,8 @@ Keys are stored in `conf/watch_keys.yaml` as hashes only. Deleting an entry ther
 | `watchPageBindAddress` | `0.0.0.0` | Which network address to listen on. Leave it unless your host says otherwise. |
 | `watchPagePublicUrl` | empty | The address staff open. Only used in `sg watch` and Discord messages. |
 | `watchPageAllowedIps` | `[]` | Optional list of IP addresses allowed to open the page. Empty = any address with a valid key. |
-| `watchPageActions` | `true` | `false` = watch only: no kick, ban, seal or whitelist buttons. |
+| `watchPageActions` | `true` | `false` = watch only: no kick, ban, seal, whitelist, shout or raids. |
+| `staffShoutName` | `Server` | *(2.6.0)* The sender name on shouts from the page, `sg shout` and `sg announce`. |
 | `watchPageConfigEditor` | `true` | Owners can edit settings, allowed mods and moderators on the page. `false` = the page never writes those files. |
 
 ## Security
@@ -115,5 +138,9 @@ The page runs over **plain HTTP**: game hosts don't give you a certificate for t
 - **"Too many wrong keys from your address."** Wait 15 minutes.
 - **The map says "Generating the map…".** It is drawn once, a few seconds after the first visit following a server start.
 - **No inventory for a player.** Their game runs a ServerGuard older than 2.3.0.
+- **No EpicLoot details on items you know are enchanted.** Their game runs a ServerGuard older than 2.6.0.
+- **A player didn't see a shout.** Their game runs a ServerGuard older than 2.6.0.
+- **A raid says *waiting* and the queue doesn't move.** Nobody is within its range. Go there, or press **Stop** — the next queued raid starts 10 seconds later.
+- **A raid started but no monsters came.** The target was in a biome the raid's monsters don't spawn in (the page warns about this before you start), or nobody was close enough.
 - **"… changed on the server since you opened it."** Someone (or ServerGuard itself) edited the file after you loaded it. Reload, then make your change again.
 - **A panel is too small or gone.** Click **⇲** in the header to reset the sizes.

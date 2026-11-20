@@ -15,6 +15,7 @@ A Valheim mod that locks a dedicated server to a specific modpack, provides anti
 - **[Privilege Tiers](Privilege-Tiers)** — owner vs moderator vs player, what each one bypasses, and which dev commands each tier gets.
 - **[Watch Page](Watch-Page)** — watch the server from a browser without logging in: live map, player details and inventory, activity, kick / ban / seal, and (owners) a form-based editor for the settings, allowed mods and moderators.
 - **[Whitelist](Whitelist)** — let in only approved players; newcomers become join requests you approve from the watch page.
+- **[New Characters](New-Characters)** — require new characters, seal inventories and skills to your server, starter kit, and the audit mode to try it safely.
 - **[Forensic Logs](Forensic-Logs)** — death log + build/destroy heatmap CSVs.
 - **[Quick Login Panel](Quick-Login)** — optional one-click title-screen join for your community, with a scrollable announcements box and clickable links (client-side).
 - **[Troubleshooting](Troubleshooting)** — common issues and how to fix them.
@@ -31,7 +32,7 @@ A toolkit for running a curated-modpack server: keep the wrong people out, catch
 
 ## Versioning
 
-Current version: **2.5.0**. Since 2.0 there is one package for both sides, so keep the server and your modpack on the same version. Pre-2.0 servers and clients used two packages (`Valheim_ServerGuard` + `Valheim_ServerGuard_Client`); see [Installation](Installation) for the upgrade note.
+Current version: **2.7.0**. Since 2.0 there is one package for both sides, so keep the server and your modpack on the same version. Pre-2.0 servers and clients used two packages (`Valheim_ServerGuard` + `Valheim_ServerGuard_Client`); see [Installation](Installation) for the upgrade note.
 
 **Valheim 1.0:** ServerGuard is verified against Valheim 1.0.7 on BepInEx 5.4.23.5.
 

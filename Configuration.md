@@ -46,6 +46,22 @@ countAsViolation:
 
 A rule with `true` increments the player's strike count when triggered. Repeat strikes lead to auto-ban (per `violationThreshold`). A rule with `false` still fires the event (logged + posted) but doesn't add a strike.
 
+### Automatic ban length (2.7)
+
+```yaml
+autoBanDays:
+  SpeedHack: 3
+  DevcommandAttempt: 0
+  Teleport: 7
+  # ...one line per rule, all 0 by default
+```
+
+How many days the automatic ban lasts, per rule. The rule whose strikes reached `violationThreshold` decides. `0` means permanent, and every rule starts at `0`, so nothing changes until you set a number. You can also set these on the watch page, under **Settings > Strikes**.
+
+- Timed bans need `enableBanLayer: true`. Valheim's own banlist.txt has no end date, so without the ban layer every ban is permanent, and a timed ban is never copied into banlist.txt.
+- Strikes are kept when the ban ends. The next strike for the same rule bans again, for **twice as long as the last ban**: with `SpeedHack: 3` that is 3 days, then 6, 12, 24 and so on, up to 3650 days (10 years). `sg pardon` clears the strikes and starts the doubling over at 3.
+- While a player is banned, more reports from them add no strikes, so several reports arriving before the kick lands count as one ban.
+
 **Why connection-attestation rules default to `false`:** connection failures already kick the player at the door. Counting them as strikes would double-punish.
 
 **Why in-game rules default to `true`:** if a player repeatedly tries cheats or shows speed-hacking, you want escalation.
@@ -77,7 +93,10 @@ See **[Discord Integration](Discord-Integration)** for details.
 | `speedCheckMaxMetersPerSecond` | `70.0` | Threshold. Vanilla sprint ~5, longship ~9; the default only catches teleport-style movement — lower it for a vanilla-ish server. |
 | `speedCheckSampleSeconds` | `1.0` | Poll interval. |
 | `speedCheckConsecutiveStrikes` | `3` | Over-threshold samples in a row needed to flag. |
-| `speedCheckTeleportToleranceMeters` | `60.0` | Single big jumps (portal travel) reset the strike counter instead of incrementing. |
+| `speedCheckTeleportToleranceMeters` | `60.0` | A fast move longer than this in one sample is a jump, judged by the teleport check. |
+| `enableTeleportCheck` | `true` | *(2.6)* A jump is fine when it lands near a portal or right after a respawn; anything else fires rule `Teleport` (informational by default). |
+| `teleportCheckPortalRadius` | `20.0` | *(2.6)* How close to a portal a jump must land (m). |
+| `teleportCheckSafePrefabs` | `[]` | *(2.6)* Modded teleporters that don't use Valheim's portal component (prefab names). |
 | `enableInventoryCheck` | `true` | Server-side check that items added to any inventory are known + within stack limits. |
 | `inventoryCheckLogOnly` | `true` | Log violations without blocking the add. Flip to `false` to actively reject. |
 | `inventoryCheckStackTolerance` | `1.0` | Multiplier on each item's `m_maxStackSize`. Raise for modpacks that bump stacks. |
@@ -199,6 +218,7 @@ and the per-command reasoning: **[Bans and Console Guard](Bans-and-Console-Guard
 |---|---|---|
 | `enableOwnerDevcommands` | `true` | Owners can use every dev command on this server and count as vanilla admins. |
 | `enableModeratorDevcommands` | `true` | Moderators can use the commands in `moderatorDevcommands`. |
+| `staffShoutName` | `Server` | *(2.6)* Sender name on `sg shout`, `sg announce` and the watch page's Shout box. |
 | `moderatorDevcommands` | `goto pos removedrops stopevent find` | The moderator list. `devcommands` is always allowed. `fly`, `debugmode`, `spawn`, `itemset`, `nocost`, `noplacementcost` and `location` are refused for moderators even if listed. |
 
 Players get nothing from these — the console guard applies to them as before. Full
@@ -232,7 +252,7 @@ cheatTaintNoticeText: |
 
 Changes hot-reload, but a player who has already seen the popup since launching the game won't see it again until they restart the game.
 
-The three rules (`CheatedItem`, `CheatedBuild`, `DebugFly`) default to informational
+The three rules (`CheatedItem`, `CheatedBuild`, `DebugFly`) and 2.6's `Teleport` and `FakeBossKill` default to informational
 in `countAsViolation`. Details on **[Anti-Cheat Features](Anti-Cheat-Features)**.
 
 ## Personal progression (2.1)
@@ -250,6 +270,9 @@ Boss kills, Hildir's quests and the troll/surtling/bat raid unlocks are recorded
 | `enablePersonalTemple` | `true` | Start-temple altars per character. |
 | `personalAltarsRequireKill` | `true` | Trophies only take hold for players who defeated that boss. |
 | `progressionDiscordPosts` | `true` | Public first-kill posts and admin credit posts. |
+| `bossKillCheck` | `true` | *(2.6)* Refuse a boss kill reported with no such boss near the player: no credit, no world key, rule `FakeBossKill`. Works without personal progression too. |
+| `bossPaceAlertCount` | `3` | *(2.6)* Admin alert when one character defeats this many bosses for the first time... |
+| `bossPaceAlertHours` | `6` | *(2.6)* ...within this many hours. 0 in either = off. |
 
 Full explanation: **[Personal Progression](Personal-Progression)**.
 
@@ -257,7 +280,21 @@ Full explanation: **[Personal Progression](Personal-Progression)**.
 
 | Setting | Default | What it does |
 |---|---|---|
-| `enableInventorySeal` | `true` | Sealed accounts lose, on every join, the items their character did not carry on this server before. Nobody is sealed unless you run `sg seal add` or a mod (Blót) seals them. `false` = keep the seals but stop enforcing them. |
+| `enableInventorySeal` | `true` | Sealed accounts lose, on every join, the items their character did not carry on this server before. Nobody is sealed unless you run `sg seal add`, a mod (Blót) seals them, or the new-character rule below is on. `false` = keep the seals but stop enforcing them. |
+
+### New characters (2.6)
+
+All off by default. Full explanation: **[New Characters](New-Characters)**.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `requireFreshCharacter` | `false` | Players must join with a brand-new character, or with one your server already knew when you first switched this on. Everyone else is refused. Accepted characters are sealed automatically. Owners are exempt. Needs `enableInventorySeal`. |
+| `freshCharacterMode` | `audit` | `audit`: refuse nobody and remove nothing; post what would have happened. `enforce`: refuse, remove items and lower skills. |
+| `freshCharacterMessage` | *(text)* | What a refused player sees on the connection-failed screen. |
+| `sealSkills` | `false` | Sealed characters also keep a record of their skill levels; skills above it are lowered back on join. |
+| `sealIgnoredItemData` | `[]` | Item data keys left out when the seal compares items (trailing `*` = any ending). Only needed if an audit shows a mod changing an item's data at login. |
+| `starterKitEnabled` | `false` | Give `starterKit` to a new player's first new character. Needs `requireFreshCharacter`. |
+| `starterKit` | club, torch, 5 cooked meat, rag chest and legs | `Prefab:count` or `Prefab:count:quality`, e.g. `- CookedMeat:5`. |
 
 ### Watch page (2.3)
 

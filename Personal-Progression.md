@@ -27,6 +27,8 @@ World modifiers - no map, combat and resource rates, and so on - are unaffected 
 - **The Deep North boss (Kall Fimbulbringer)** is a three-phase fight: phase 1 records its own key, and the boss counts as defeated when the final phase dies.
 - **Hildir's quests:** the player who handed in the chest.
 - Killing a boss you have already beaten changes nothing; a newcomer in the group earns it.
+- **Faked kills (2.6):** a boss's death is reported to the server by a player's game. If that boss isn't within 300 m of the player who reported it, the report is refused: nobody is credited, the world doesn't get the key, and the admin channel gets a `FakeBossKill` post (`bossKillCheck`, on by default; owners are exempt).
+- **Boss pace alert (2.6):** a character defeating `bossPaceAlertCount` (3) bosses for the first time within `bossPaceAlertHours` (6) raises an admin alert. The ledger keeps when each boss was first credited (`bossTimes`).
 
 ## The start temple
 
@@ -67,6 +69,8 @@ Everyone else starts from scratch - including characters created later and chara
 | `enablePersonalTemple` | `true` | Personal start-temple altars. |
 | `personalAltarsRequireKill` | `true` | Trophies only take hold for players who defeated that boss. |
 | `progressionDiscordPosts` | `true` | See below. |
+| `bossKillCheck` | `true` | *(2.6)* Refuse boss kills reported with no boss there. Works with this feature off too. |
+| `bossPaceAlertCount` / `bossPaceAlertHours` | `3` / `6` | *(2.6)* Boss pace alert. 0 = off. |
 
 Everything hot-reloads.
 

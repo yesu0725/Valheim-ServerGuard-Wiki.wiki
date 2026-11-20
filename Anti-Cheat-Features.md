@@ -11,6 +11,8 @@ event → log line → admin Discord post → strike (if rule counted)
 
 `violationThreshold` (default 3) sets how many strikes for the same rule before auto-ban fires. Rules with `countAsViolation: false` still log + post events but never lead to ban.
 
+The automatic ban is permanent unless you give that rule a number of days in `autoBanDays` (2.7, see [Configuration](Configuration)).
+
 When auto-banned, the player is also kicked. Pardon via `sg pardon <steamid>`.
 
 ## Rules
@@ -76,8 +78,29 @@ The player moved faster than `speedCheckMaxMetersPerSecond` for `speedCheckConse
 
 - **Default:** Counted.
 - **Settings:** `enableSpeedCheck`, `speedCheckMaxMetersPerSecond` (default 70 since 2.0), `speedCheckSampleSeconds` (default 1), `speedCheckConsecutiveStrikes` (default 3), `speedCheckTeleportToleranceMeters` (default 60).
-- **False-positive defenses:** Vertical motion is ignored (jumping/falling doesn't count). Big single-sample jumps (portal/stone) reset the strike counter. Lag spikes need to sustain for N seconds before flagging.
+- **False-positive defenses:** Vertical motion is ignored (jumping/falling doesn't count). Speed is measured from the player's last real movement, so a lag spike that catches up all at once isn't counted as speed. Moves longer than `speedCheckTeleportToleranceMeters` in one sample are jumps, judged by the Teleport rule below.
 - **Tuning:** Modded mounts and skills may legitimately push speed higher — raise the threshold rather than disabling.
+- **With the defaults** (70 m/s, 1-second samples, 60 m) anything over 60 m/s is a jump, so fly and teleport cheats are caught by the Teleport rule. Before 2.6.0 every jump was excused, and this rule could never fire.
+
+### Teleport *(2.6)*
+
+The player jumped further than `speedCheckTeleportToleranceMeters` in one sample, faster than `speedCheckMaxMetersPerSecond`, and did not land near a portal.
+
+- **Default:** Not counted (informational). Posted to the admin channel at most once every 2 minutes per player, with the distance and both positions.
+- **Settings:** `enableTeleportCheck` (default `true`), `teleportCheckPortalRadius` (default 20 m), `teleportCheckSafePrefabs` (modded teleporters that don't use Valheim's portal component).
+- **Not reported:** portal trips (landing within the radius of any portal), the first minute after a spawn or respawn (death, the valkyrie on a first spawn), dungeon doors (they only move you up), staff.
+- **Read by the server** from the player's character position — nothing the player's game reports.
+
+### FakeBossKill *(2.6)*
+
+When a boss dies, the game of the player who "owns" the boss tells the server to set its key (`defeated_eikthyr`, ...). A cheat mod can send that message without any boss. With `bossKillCheck` (default `true`) the server looks for that boss within 300 m of the player who sent it; if there is none, the kill is refused: no [personal progression](Personal-Progression) credit, no world key, no public post.
+
+- **Default:** Not counted (informational). Posted to the admin channel, at most once per player and boss every 10 minutes.
+- **Owners** are exempt. Keys set by the server itself (`setkey` in the server console, `sg test kill`) are never checked.
+
+### Boss pace alert *(2.6, not a rule)*
+
+`bossPaceAlertCount` (default 3) first boss kills by one character within `bossPaceAlertHours` (default 6) posts a :rotating_light: alert to the admin channel. A legitimate player rarely does that; a character carrying gear from another world, or a cheat, does. Needs personal progression. 0 in either setting turns it off. Owners are exempt.
 
 ### IllegalItem / StackOverflow
 

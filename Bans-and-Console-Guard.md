@@ -65,6 +65,11 @@ Players who cross `violationThreshold` are added to this list automatically, so 
 repeat offender is refused instantly on their next attempt rather than getting in and
 being swept out.
 
+By default an automatic ban is permanent. Since 2.7, `autoBanDays` in settings.yaml
+sets a length in days for each rule (0 = permanent), and the ban gets an `expires` date.
+Timed bans, automatic or from `sg ban ... for 7d`, are not copied into banlist.txt,
+because Valheim's list cannot expire them.
+
 ## One-way by design
 
 | Action | Clears `bans.yaml` | Clears `banlist.txt` |
